@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Weather App</title>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                font-family: 'Poppins', sans-serif;
+                overflow-x: hidden;
+                position: relative;
+            }
+
+            /* Floating background elements */
+            body::before {
+                content: '';
+                position: fixed;
+                width: 300px;
+                height: 300px;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 50%;
+                top: -100px;
+                left: -100px;
+                animation: float 20s infinite ease-in-out;
+            }
+
+            body::after {
+                content: '';
+                position: fixed;
+                width: 200px;
+                height: 200px;
+                background: rgba(135, 206, 250, 0.15);
+                border-radius: 50%;
+                bottom: -50px;
+                right: -50px;
+                animation: float 15s infinite ease-in-out reverse;
+            }
+
+            @keyframes float {
+                0%, 100% {
+                    transform: translateY(0) translateX(0);
+                }
+                25% {
+                    transform: translateY(-50px) translateX(30px);
+                }
+                50% {
+                    transform: translateY(-100px) translateX(-30px);
+                }
+                75% {
+                    transform: translateY(-50px) translateX(30px);
+                }
+            }
+
+            .floating-element {
+                position: fixed;
+                background: rgba(173, 216, 230, 0.2);
+                border-radius: 50%;
+                pointer-events: none;
+                animation: float-random 25s infinite ease-in-out;
+            }
+
+            .floating-element:nth-child(1) {
+                width: 80px;
+                height: 80px;
+                top: 20%;
+                left: 10%;
+                animation-delay: 0s;
+            }
+
+            .floating-element:nth-child(2) {
+                width: 120px;
+                height: 120px;
+                top: 60%;
+                right: 15%;
+                animation-delay: 5s;
+            }
+
+            .floating-element:nth-child(3) {
+                width: 60px;
+                height: 60px;
+                bottom: 20%;
+                left: 80%;
+                animation-delay: 10s;
+            }
+
+            @keyframes float-random {
+                0%, 100% {
+                    transform: translate(0, 0) rotate(0deg);
+                }
+                33% {
+                    transform: translate(30px, -30px) rotate(120deg);
+                }
+                66% {
+                    transform: translate(-20px, 20px) rotate(240deg);
+                }
+            }
+
+            .card {
+                width: 90%;
+                max-width: 470px;
+                background: rgba(255, 255, 255, 0.15);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                border: 2px solid rgba(255, 255, 255, 0.3);
+                color: #ffffff;
+                margin: 100px auto 0;
+                border-radius: 30px;
+                padding: 40px 35px;
+                text-align: center;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                position: relative;
+                z-index: 10;
+                animation: slideDown 0.8s ease-out;
+            }
+
+            @keyframes slideDown {
+                from {
+                    opacity: 0;
+                    transform: translateY(-50px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .search {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 10px;
+            }
+
+            .search input {
+                border: 2px solid rgba(255, 255, 255, 0.3);
+                outline: 0;
+                background: rgba(255, 255, 255, 0.2);
+                color: #fff;
+                padding: 10px 25px;
+                height: 60px;
+                border-radius: 30px;
+                flex: 1;
+                margin-right: 16px;
+                font-size: 18px;
+                font-family: 'Poppins', sans-serif;
+                transition: all 0.3s ease;
+            }
+
+            .search input::placeholder {
+                color: rgba(255, 255, 255, 0.7);
+            }
+
+            .search input:focus {
+                background: rgba(255, 255, 255, 0.3);
+                border-color: rgba(255, 255, 255, 0.5);
+                transform: scale(1.02);
+            }
+
+            .search button {
+                border: 2px solid rgba(255, 255, 255, 0.3);
+                outline: 0;
+                background: rgba(135, 206, 250, 0.4);
+                border-radius: 50%;
+                width: 60px;
+                height: 60px;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+                animation: pulse 2s infinite;
+            }
+
+            @keyframes pulse {
+                0%, 100% {
+                    box-shadow: 0 0 0 0 rgba(135, 206, 250, 0.7);
+                }
+                50% {
+                    box-shadow: 0 0 0 15px rgba(135, 206, 250, 0);
+                }
+            }
+
+            .search button:hover {
+                background: rgba(135, 206, 250, 0.6);
+                transform: scale(1.1) rotate(90deg);
+            }
+
+            .search button img {
+                width: 24px;
+                height: 24px;
+                filter: brightness(0) invert(1);
+            }
+
+            .weather-icon {
+                width: 150px;
+                max-width: 100%;
+                margin-top: 30px;
+                filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+                animation: bounce 3s infinite ease-in-out;
+            }
+
+            @keyframes bounce {
+                0%, 100% {
+                    transform: translateY(0);
+                }
+                50% {
+                    transform: translateY(-20px);
+                }
+            }
+
+            .weather h1 {
+                font-size: 80px;
+                font-weight: 700;
+                font-family: 'Orbitron', sans-serif;
+                text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+                background: linear-gradient(135deg, #fff, #87ceeb);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                animation: glow 2s ease-in-out infinite alternate;
+            }
+
+            @keyframes glow {
+                from {
+                    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+                }
+                to {
+                    filter: drop-shadow(0 0 20px rgba(135, 206, 250, 0.8));
+                }
+            }
+
+            .weather h2 {
+                font-size: 45px;
+                font-weight: 300;
+                margin-top: 10px;
+                letter-spacing: 2px;
+                text-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            }
+
+            .details {
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                padding: 0 20px;
+                margin-top: 50px;
+                gap: 20px;
+            }
+
+            .col {
+                display: flex;
+                align-items: center;
+                text-align: left;
+                background: rgba(255, 255, 255, 0.1);
+                padding: 15px 20px;
+                border-radius: 20px;
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                transition: all 0.3s ease;
+                animation: fadeIn 1s ease-out;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .col:hover {
+                background: rgba(255, 255, 255, 0.2);
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            }
+
+            .col img {
+                width: 40px;
+                margin-right: 15px;
+            }
+
+            .humidity, .wind {
+                font-size: 24px;
+                font-weight: 600;
+                font-family: 'Orbitron', sans-serif;
+                margin-bottom: 5px;
+            }
+
+            .col p:last-child {
+                font-size: 12px;
+                opacity: 0.8;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            .weather {
+                display: none;
+            }
+
+            .error {
+                text-align: center;
+                font-size: 16px;
+                margin-top: 10px;
+                display: none;
+                color: #ffb3b3;
+                background: rgba(255, 0, 0, 0.2);
+                padding: 15px;
+                border-radius: 15px;
+                border: 1px solid rgba(255, 0, 0, 0.3);
+                animation: shake 0.5s ease;
+            }
+
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-10px); }
+                75% { transform: translateX(10px); }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+
+        <div class="card">
+            <div class="search">
+                <input type="text" placeholder="Enter city name" spellcheck="false">
+                <button>
+                    <img src="https://cdn-icons-png.flaticon.com/512/622/622669.png" alt="Search">
+                </button>
+            </div>
+            <div class="error">
+                <p>Please enter a valid city name.</p>
+            </div>
+            <div class="weather">
+                <img src="https://cdn-icons-png.flaticon.com/512/414/414825.png" class="weather-icon" alt="Weather">
+                <h1 class="temperature">25°C</h1>
+                <h2 class="city">New York</h2>
+                <div class="details">
+                    <div class="col">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3262/3262965.png" alt="Humidity">
+                        <div>
+                            <p class="humidity">50%</p>
+                            <p>Humidity</p>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <img src="https://cdn-icons-png.flaticon.com/512/1684/1684369.png" alt="Wind">
+                        <div>
+                            <p class="wind">15 km/h</p>
+                            <p>Wind Speed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const apiKey = "719f06ed6bb21aee18933c2b4e5def04";
+            const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+            const searchBox = document.querySelector(".search input");
+            const searchBtn = document.querySelector(".search button");
+            const weatherIcon = document.querySelector(".weather-icon");
+
+            async function checkWeather(city) {
+                if (!city) {
+                    document.querySelector(".error").style.display = "block";
+                    document.querySelector(".weather").style.display = "none";
+                    return;
+                }
+
+                const response = await fetch(apiUrl + city + `&appid=${apiKey}`);
+                
+                if (response.status == 404) {
+                    document.querySelector(".error").style.display = "block";
+                    document.querySelector(".weather").style.display = "none";
+                } else {
+                    const data = await response.json();
+                    
+                    document.querySelector(".city").innerHTML = data.name;
+                    document.querySelector(".temperature").innerHTML = Math.round(data.main.temp) + "°C";
+                    document.querySelector(".humidity").innerHTML = data.main.humidity + "%";
+                    document.querySelector(".wind").innerHTML = data.wind.speed + " km/h";
+
+                    const weatherCondition = data.weather[0].main;
+                    
+                    if (weatherCondition == "Clouds") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/414/414825.png";
+                    } else if (weatherCondition == "Clear") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/869/869869.png";
+                    } else if (weatherCondition == "Rain") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/3351/3351979.png";
+                    } else if (weatherCondition == "Drizzle") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/3076/3076768.png";
+                    } else if (weatherCondition == "Mist") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/4005/4005817.png";
+                    } else if (weatherCondition == "Snow") {
+                        weatherIcon.src = "https://cdn-icons-png.flaticon.com/512/642/642102.png";
+                    }
+                    
+                    document.querySelector(".weather").style.display = "block";
+                    document.querySelector(".error").style.display = "none";
+                }
+            }
+
+            searchBtn.addEventListener("click", () => {
+                checkWeather(searchBox.value);
+            });
+
+            searchBox.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") {
+                    checkWeather(searchBox.value);
+                }
+            });
+        </script>
+    </body>
+</html>
